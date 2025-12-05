@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo | La Rana Impresiones 3D</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Mercado Pago SDK -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                bg: '#050505',
+                surface: '#141414',
+                accent: '#00E055',
+                text: '#F0F0F0',
+                border: 'rgba(255, 255, 255, 0.1)'
+              }
+            },
+            fontFamily: { sans: ['Outfit', 'sans-serif'] }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-brand-bg text-brand-text overflow-x-hidden">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-1 z-50 transition-all duration-100 ease-out bg-gradient-to-r from-brand-accent to-emerald-600 w-0 shadow-[0_0_10px_rgba(0,224,85,0.5)]"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 w-full z-40 glass-panel border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 transition-all duration-300" id="nav-container">
+                <a href="index.html" class="flex items-center gap-2 group">
+                     <img src="img/logo-rana.png" alt="La Rana Impresiones 3D" class="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-110">
+                </a>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-sm font-medium text-gray-300 hover:text-white transition-colors">INICIO</a>
+                    <a href="productos.html" class="text-sm font-medium text-brand-accent">CATÁLOGO</a>
+                    <a href="index.html#contacto" class="text-sm font-medium text-gray-300 hover:text-white transition-colors">CONTACTO</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-300 hover:text-brand-accent transition-colors group">
+                        <i class="fas fa-shopping-bag text-xl transition-transform duration-300 group-hover:rotate-12"></i>
+                        <span class="cart-count-badge absolute top-0 right-0 w-5 h-5 bg-brand-accent text-black text-xs font-bold rounded-full flex items-center justify-center transform transition-transform" style="display: none;">0</span>
+                    </button>
+                    <button class="md:hidden p-2 text-gray-300 hover:text-white">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Shop Content -->
+    <div class="min-h-screen bg-brand-bg pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Breadcrumbs -->
+            <nav class="flex text-sm text-gray-500 mb-6 reveal-hidden" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="index.html" class="inline-flex items-center hover:text-brand-accent transition-colors">
+                            <i class="fas fa-home mr-2"></i> Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-xs mx-2"></i>
+                            <span class="text-gray-300 ml-2">Catálogo</span>
+                        </div>
+                    </li>
+                    <li aria-current="page">
+                        <div class="flex items-center">
+                            <i class="fas fa-chevron-right text-xs mx-2"></i>
+                            <span id="breadcrumb-category" class="text-brand-accent font-medium ml-2">Todos</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-hidden">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">Catálogo</h1>
+                    <p class="text-gray-400">Encuentra la pieza perfecta o el repuesto que necesitas.</p>
+                </div>
+            </div>
+    
+            <div class="flex flex-col lg:flex-row gap-8">
+                
+                <!-- Sidebar Filters -->
+                <aside class="lg:w-64 flex-shrink-0 space-y-8 reveal-hidden delay-100">
+                    <div class="bg-brand-surface border border-white/5 rounded-2xl p-6 sticky top-24">
+                        <div class="flex items-center gap-2 mb-4 text-brand-accent">
+                            <i class="fas fa-filter"></i>
+                            <h3 class="font-bold">Categorías</h3>
+                        </div>
+                        <div class="space-y-2">
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all bg-brand-accent text-black font-bold shadow-[0_0_15px_rgba(0,224,85,0.2)]" data-category="Todos">Todos</button>
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all text-gray-400 filter-btn-hover border border-transparent" data-category="Coleccionables">Coleccionables</button>
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all text-gray-400 filter-btn-hover border border-transparent" data-category="Hogar">Hogar</button>
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all text-gray-400 filter-btn-hover border border-transparent" data-category="Juguetes">Juguetes</button>
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all text-gray-400 filter-btn-hover border border-transparent" data-category="Llaveros">Llaveros</button>
+                            <button class="filter-btn block w-full text-left px-4 py-2 rounded-lg text-sm transition-all text-gray-400 filter-btn-hover border border-transparent" data-category="Vasos">Vasos</button>
+                        </div>
+        
+                        <div class="mt-8 pt-8 border-t border-white/10">
+                            <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+                                <i class="fas fa-chevron-down"></i> Ordenar por
+                            </h3>
+                            <select id="sort-select" class="w-full bg-brand-bg border border-white/10 text-gray-300 text-sm rounded-lg focus:ring-brand-accent focus:border-brand-accent block p-2.5 outline-none">
+                                <option value="default">Relevancia</option>
+                                <option value="asc">Menor Precio</option>
+                                <option value="desc">Mayor Precio</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
+    
+                <!-- Product Grid -->
+                <div class="flex-1">
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Filled by JS -->
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div id="pagination-controls" class="mt-12 flex justify-center items-center gap-2">
+                         <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/10 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-white font-bold text-xl">LA RANA <span class="text-brand-accent">3D</span></div>
+            <p class="text-gray-500 text-sm">© 2024 La Rana Impresiones 3D. Colón, Entre Ríos.</p>
+            <div class="flex gap-4">
+                <a href="https://www.instagram.com/laranaimpresiones3d/" target="_blank" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-accent hover:text-black transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@laranaimpresiones3d" target="_blank" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-accent hover:text-black transition-colors"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-brand-surface border-l border-brand-border z-[60] transform translate-x-full">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between p-6 border-b border-brand-border">
+                <h2 class="text-xl font-bold font-sans text-brand-text flex items-center gap-2">
+                    <i class="fas fa-shopping-cart text-brand-accent"></i> Tu Carrito
+                </h2>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+            <div class="p-6 border-t border-brand-border bg-brand-surface">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-gray-400">Total</span>
+                    <span id="cart-total" class="text-2xl font-bold text-brand-text">$0</span>
+                </div>
+                <button id="checkout-btn" onclick="initCheckout()" class="w-full bg-brand-accent hover:bg-[#00c04a] text-black font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                    <i class="fas fa-credit-card text-xl"></i> Iniciar Compra
+                </button>
+                <p class="text-center text-xs text-gray-500 mt-4">Pago seguro con Mercado Pago</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-md" onclick="closeCheckoutModal()"></div>
+        <div class="relative w-full max-w-2xl bg-[#141414] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-brand-surface">
+                <h2 class="text-xl font-bold text-white">Finalizar Compra</h2>
+                <button onclick="closeCheckoutModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <!-- Steps -->
+            <div class="p-6 overflow-y-auto custom-scrollbar">
+                <!-- Step 1: Shipping -->
+                <div id="checkout-step-1" class="space-y-6 transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-full bg-brand-accent text-black font-bold flex items-center justify-center">1</div>
+                        <h3 class="text-lg font-bold text-white">Datos de Envío</h3>
+                    </div>
+                    
+                    <form id="shipping-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="input-name" placeholder="Nombre Completo" class="checkout-input" required>
+                            <input type="tel" id="input-phone" placeholder="Teléfono" class="checkout-input" required>
+                        </div>
+                        <input type="text" id="input-address" placeholder="Dirección / Sucursal" class="checkout-input" required>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="input-city" placeholder="Ciudad" class="checkout-input" required>
+                            <input type="text" id="input-cp" placeholder="Código Postal" class="checkout-input" required>
+                        </div>
+                    </form>
+    
+                    <button onclick="goToStep2()" class="w-full bg-brand-accent text-black font-bold py-3 rounded-xl hover:bg-[#00c04a] transition-all mt-4">
+                        Continuar a Pago <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+    
+                <!-- Step 2: Payment -->
+                <div id="checkout-step-2" class="space-y-6 hidden transition-all duration-300">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-full bg-brand-accent text-black font-bold flex items-center justify-center">2</div>
+                        <h3 class="text-lg font-bold text-white">Resumen y Pago</h3>
+                    </div>
+    
+                    <div id="order-summary" class="bg-black/30 p-4 rounded-xl space-y-2 text-sm text-gray-300 border border-white/5">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="pt-4 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-gray-400">Total a Pagar</span>
+                        <span id="checkout-total" class="text-2xl font-bold text-brand-accent">$0</span>
+                    </div>
+    
+                    <div id="wallet_container" class="min-h-[50px] flex justify-center">
+                        <!-- Mercado Pago Button -->
+                    </div>
+    
+                    <button onclick="goToStep1()" class="text-sm text-gray-500 hover:text-white underline w-full text-center mt-2">Volver a datos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal (Glassmorphism) -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden modal-closed flex items-center justify-center p-4 sm:p-6">
+        <!-- Backdrop -->
+        <div id="product-modal-backdrop" class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div id="product-modal-content" class="relative w-full max-w-4xl bg-[#141414]/90 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] flex flex-col md:flex-row max-h-[90vh] transform transition-all duration-300">
+            
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 text-white hover:bg-brand-accent hover:text-black flex items-center justify-center transition-all">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <!-- Image Side -->
+            <div class="w-full md:w-1/2 bg-black/50 relative h-64 md:h-auto group">
+                <img id="m-img" src="" alt="Producto" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#141414] to-transparent md:hidden"></div>
+            </div>
+
+            <!-- Content Side -->
+            <div class="w-full md:w-1/2 p-8 flex flex-col overflow-y-auto custom-scrollbar">
+                <div class="mb-auto">
+                    <span id="m-category" class="text-xs font-bold text-brand-accent uppercase tracking-widest border border-brand-accent/20 px-2 py-1 rounded-md">Categoría</span>
+                    <h2 id="m-title" class="text-3xl font-bold text-white mt-4 mb-2">Nombre Producto</h2>
+                    <p id="m-price" class="text-2xl font-medium text-brand-accent mb-6 shadow-brand-accent/20 drop-shadow-lg">$0.00</p>
+                    
+                    <div class="space-y-4">
+                        <div class="h-px w-full bg-white/10"></div>
+                        <p class="text-sm font-bold text-white uppercase tracking-wide">Descripción</p>
+                        <p id="m-desc" class="text-gray-400 text-sm leading-relaxed font-light">
+                            Descripción del producto...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-8 border-t border-white/10">
+                    <button id="m-add-btn" class="w-full bg-brand-accent text-black font-bold py-4 rounded-xl hover:bg-[#00c04a] transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,224,85,0.3)]">
+                        <i class="fas fa-plus"></i> Agregar al Carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-24 right-6 z-[60] transform transition-all duration-300 translate-y-10 opacity-0">
+        <div class="glass-panel px-6 py-4 rounded-full flex items-center gap-3 shadow-lg border-brand-accent/30">
+            <i class="fas fa-check-circle text-brand-accent"></i>
+            <span id="toast-message" class="text-brand-text font-medium text-sm">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-6 right-6 z-50 bg-brand-accent text-black w-12 h-12 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(0,224,85,0.4)] transform translate-y-24 opacity-0 transition-all duration-500 hover:scale-110 hover:rotate-12 group">
+        <i class="fas fa-arrow-up group-hover:-translate-y-1 transition-transform"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>

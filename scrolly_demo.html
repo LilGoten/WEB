@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Rana 3D - Scrollytelling Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* The 3D Canvas - Fixed in background */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            outline: none;
+        }
+
+        /* Scrollable Content */
+        .section {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10%;
+            position: relative;
+            z-index: 1;
+            pointer-events: none; /* Let clicks pass through to canvas if needed */
+        }
+
+        .text-box {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            pointer-events: auto;
+            transform: translateY(20px);
+            opacity: 0;
+            /* Simple fade in animation for text */
+            animation: fadeIn 1s forwards;
+        }
+
+        h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #00E055, #00a844);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 { font-size: 2.5rem; margin-bottom: 1rem; color: #00E055; }
+        p { font-size: 1.2rem; color: #ccc; line-height: 1.6; }
+
+        /* Positioning sections */
+        .section.right { align-items: flex-end; text-align: right; }
+        .section.center { align-items: center; text-align: center; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #050505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 224, 85, 0.3);
+            border-radius: 50%;
+            border-top-color: #00E055;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Import Maps for Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    
+    <!-- GSAP for Scrolling Logic -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader"><div class="spinner"></div></div>
+
+    <!-- 3D Scene Container -->
+    <canvas id="webgl-container"></canvas>
+
+    <!-- Scrollytelling Sections -->
+    <main>
+        <section class="section">
+            <div class="text-box">
+                <h1>LA RANA 3D</h1>
+                <p>Scroll down to explore the geometry.</p>
+            </div>
+        </section>
+
+        <section class="section right">
+            <div class="text-box">
+                <h2>High Fidelity</h2>
+                <p>Observe the details. We use high-precision FDM printing to capture every curve.</p>
+            </div>
+        </section>
+
+        <section class="section center">
+            <div class="text-box">
+                <h2>Materialize Your Ideas</h2>
+                <p>From digital bits to physical atoms. <br>Ready to print?</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // --- 1. SETUP SCENE ---
+        const canvas = document.querySelector('#webgl-container');
+        const scene = new THREE.Scene();
+        
+        // Add some fog for depth integration with background
+        scene.fog = new THREE.FogExp2(0x050505, 0.02);
+
+        // Camera setup
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 5); // Start position (Far away)
+
+        const renderer = new THREE.WebGLRenderer({ 
+            canvas, 
+            antialias: true, 
+            alpha: true 
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+
+        // --- 2. LIGHTING (Crucial for Plastic Look) ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2);
+        mainLight.position.set(5, 5, 5);
+        scene.add(mainLight);
+
+        const backLight = new THREE.SpotLight(0x00E055, 5); // Green rim light
+        backLight.position.set(-5, 5, -5);
+        scene.add(backLight);
+
+        // --- 3. MATERIAL DEFINITION ---
+        // Shiny, vibrant green plastic
+        const frogMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x00E055,       // The Brand Green
+            metalness: 0.1,        // Not metallic
+            roughness: 0.2,        // Smooth/Shiny
+            clearcoat: 1.0,        // Extra layer of polish
+            clearcoatRoughness: 0.1,
+            emissive: 0x002200,    // Slight glow
+            emissiveIntensity: 0.2
+        });
+
+        // --- 4. LOAD MODEL ---
+        const loader = new GLTFLoader();
+        let frogModel = null;
+
+        loader.load('./rana.glb', (gltf) => {
+            frogModel = gltf.scene;
+
+            // Apply material to all meshes
+            frogModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.material = frogMaterial;
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            // Center and Scale logic
+            const box = new THREE.Box3().setFromObject(frogModel);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            // Reset position to center
+            frogModel.position.x += (frogModel.position.x - center.x);
+            frogModel.position.y += (frogModel.position.y - center.y);
+            frogModel.position.z += (frogModel.position.z - center.z);
+            
+            // Initial Rotation
+            frogModel.rotation.y = 0;
+            frogModel.rotation.x = 0.2; // Slight tilt
+
+            scene.add(frogModel);
+
+            // Remove Loader
+            document.getElementById('loader').style.opacity = 0;
+            setTimeout(() => document.getElementById('loader').remove(), 500);
+
+            // Init GSAP Animation after model is ready
+            initScrollAnimations();
+
+        }, undefined, (error) => {
+            console.error('An error occurred loading the GLB:', error);
+            document.querySelector('.spinner').style.borderColor = 'red';
+            alert("Could not load 'rana.glb'. Ensure the file is in the same directory.");
+        });
+
+        // --- 5. GSAP SCROLL ANIMATION ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        function initScrollAnimations() {
+            if (!frogModel) return;
+
+            // Create a timeline connected to scroll
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5, // Smooth scrubbing effect
+                    // markers: true // Uncomment for debugging
+                }
+            });
+
+            // ANIMATION STEPS:
+            
+            // 1. Rotation (Spin 360 degrees)
+            tl.to(frogModel.rotation, {
+                y: Math.PI * 2, // 360 degrees
+                ease: "none"
+            }, 0); // Start at time 0
+
+            // 2. Zoom In (Move Camera Closer)
+            // Starts at Z=5, moves to Z=2.5
+            tl.to(camera.position, {
+                z: 2.5, 
+                ease: "power1.inOut"
+            }, 0);
+
+            // 3. Optional: Dynamic Lighting shift
+            tl.to(mainLight.position, {
+                x: -5,
+                ease: "none"
+            }, 0);
+        }
+
+        // --- 6. RENDER LOOP ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Optional: Idle floating animation
+            if (frogModel) {
+                frogModel.position.y = Math.sin(clock.getElapsedTime()) * 0.05;
+            }
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- 7. RESIZE HANDLING ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+    </script>
+</body>
+</html>

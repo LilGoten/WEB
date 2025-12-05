@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>La Rana Impresiones 3D | Materializamos el Futuro</title>
+    <meta name="description" content="Servicio de impresión 3D premium en Colón, Entre Ríos. Prototipado, piezas técnicas y figuras de colección. Tecnología FDM de alta fidelidad." />
+    <meta name="keywords" content="impresión 3d, colon, entre rios, pla, petg, diseño 3d, repuestos" />
+    <meta name="author" content="La Rana Impresiones 3D" />
+    <meta name="theme-color" content="#00E055" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="La Rana Impresiones 3D" />
+    <meta property="og:description" content="Materializamos tus ideas. Impresión 3D de alta calidad en Colón." />
+    <meta property="og:image" content="/img/logo-rana.png" /> <meta property="og:url" content="https://laranaimpresiones3d.com" />
+
+    <link rel="icon" type="image/png" href="/img/logo-rana.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                bg: "#050505",
+                surface: "#141414",
+                accent: "#00E055",
+                text: "#F0F0F0",
+                border: "rgba(255, 255, 255, 0.1)",
+              },
+            },
+            fontFamily: { sans: ["Outfit", "sans-serif"] },
+            animation: {
+              'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            }
+          },
+        },
+      };
+    </script>
+
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+    <link rel="stylesheet" href="/style.css" />
+    
+    <script>
+      window.global = window;
+    </script>
+  </head>
+  <body class="bg-brand-bg text-brand-text overflow-x-hidden selection:bg-brand-accent selection:text-black">
+    
+    <noscript>
+      <div class="flex h-screen w-full items-center justify-center text-center p-4">
+        <h1 class="text-2xl font-bold text-white">Necesitas activar JavaScript para usar este sitio.</h1>
+      </div>
+    </noscript>
+
+    <div id="root">
+      <div class="fixed inset-0 flex items-center justify-center bg-brand-bg z-50">
+        <div class="flex flex-col items-center gap-4">
+            <div class="w-16 h-16 border-4 border-brand-surface border-t-brand-accent rounded-full animate-spin"></div>
+            <p class="text-brand-text font-sans text-sm tracking-widest animate-pulse">CARGANDO...</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/index.tsx"></script>
+    
+  </body>
+</html>
